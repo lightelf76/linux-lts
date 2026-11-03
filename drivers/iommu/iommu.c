@@ -575,6 +575,10 @@ static void iommu_deinit_device(struct device *dev)
 	dev->dma_iommu = false;
 #endif
 */
+/*
+	if (IS_ENABLED(CONFIG_IOMMU_DMA))
+		dev_clear_dma_iommu(dev);
+*/
 	iommu_teardown_dma_ops(dev);
 }
 
