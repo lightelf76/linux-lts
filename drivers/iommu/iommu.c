@@ -571,11 +571,6 @@ static void iommu_deinit_device(struct device *dev)
 	module_put(ops->owner);
 	dev_iommu_free(dev);
 /*
-#ifdef CONFIG_IOMMU_DMA
-	dev->dma_iommu = false;
-#endif
-*/
-/*
 	if (IS_ENABLED(CONFIG_IOMMU_DMA))
 		dev_clear_dma_iommu(dev);
 */
@@ -656,8 +651,7 @@ static int __iommu_probe_device(struct device *dev, struct list_head *group_list
 	}
 
 	if (group->default_domain)
-//		iommu_setup_dma_ops(dev, group->default_domain);
-		iommu_setup_dma_ops(dev);
+		iommu_setup_dma_ops(dev, group->default_domain);
 
 	mutex_unlock(&group->mutex);
 
@@ -1933,8 +1927,7 @@ static int bus_iommu_probe(const struct bus_type *bus)
 			return ret;
 		}
 		for_each_group_device(group, gdev)
-//			iommu_setup_dma_ops(gdev->dev, group->default_domain);
-			iommu_setup_dma_ops(gdev->dev);
+			iommu_setup_dma_ops(gdev->dev, group->default_domain);
 
 		mutex_unlock(&group->mutex);
 
@@ -3134,8 +3127,7 @@ static ssize_t iommu_group_store_type(struct iommu_group *group,
 
 	/* Make sure dma_ops is appropriatley set */
 	for_each_group_device(group, gdev)
-//		iommu_setup_dma_ops(gdev->dev, group->default_domain);
-		iommu_setup_dma_ops(gdev->dev);
+		iommu_setup_dma_ops(gdev->dev, group->default_domain);
 
 out_unlock:
 	mutex_unlock(&group->mutex);

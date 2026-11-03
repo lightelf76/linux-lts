@@ -2107,16 +2107,13 @@ void dma_iova_destroy(struct device *dev, struct dma_iova_state *state,
 }
 EXPORT_SYMBOL_GPL(dma_iova_destroy);
 
-void iommu_setup_dma_ops(struct device *dev)
+void iommu_setup_dma_ops(struct device *dev, struct iommu_domain *domain)
 {
-	struct iommu_domain *domain = iommu_get_domain_for_dev(dev);
 	bool dma_iommu;
 
 	if (dev_is_pci(dev))
 		dev->iommu->pci_32bit_workaround = !iommu_dma_forcedac;
 
-//	dev->dma_iommu = iommu_is_dma_domain(domain);
-//	if (dev->dma_iommu && iommu_dma_init_domain(domain, dev))
 	dma_iommu = iommu_is_dma_domain(domain);
 	dev_assign_dma_iommu(dev, dma_iommu);
 	if (dma_iommu && iommu_dma_init_domain(domain, dev))
@@ -2126,7 +2123,7 @@ void iommu_setup_dma_ops(struct device *dev)
 out_err:
 	pr_warn("Failed to set up IOMMU for device %s; retaining platform DMA ops\n",
 		dev_name(dev));
-	dev->dma_iommu = false;
+	dev_clear_dma_iommu(dev);
 }
 
 void iommu_teardown_dma_ops(struct device *dev)
