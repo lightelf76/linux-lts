@@ -94,7 +94,7 @@
 
 &tcon_lcd0 {
 	pinctrl-names = "default";
-	pinctrl-0 = <&lcd_rgb666_pins>;
+	pinctrl-0 = <&lcd_lvds0_pins>;
 	status = "okay";
 };
 
