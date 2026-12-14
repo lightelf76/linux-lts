@@ -4,6 +4,7 @@
 #include <dt-bindings/interrupt-controller/irq.h>
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/leds/common.h>
+#include <dt-bindings/pwm/pwm.h>
 
 /dts-v1/;
 
@@ -45,8 +46,8 @@
 	reg_vcc_core: regulator-core {
 		compatible = "regulator-fixed";
 		regulator-name = "vcc-core";
-		regulator-min-microvolt = <900000>;
-		regulator-max-microvolt = <900000>;
+		regulator-min-microvolt = <880000>;
+		regulator-max-microvolt = <880000>;
 		vin-supply = <&reg_vcc5v>;
 	};
 
@@ -55,6 +56,16 @@
 		regulator-name = "usb0-vbus";
 		regulator-min-microvolt = <5000000>;
 		regulator-max-microvolt = <5000000>;
+		enable-active-high;
+		status = "disabled";
+	};
+
+	reg_usb1_vbus: usb1-vbus {
+		compatible = "regulator-fixed";
+		regulator-name = "usb1-vbus";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		regulator-boot-on;
 		enable-active-high;
 		status = "disabled";
 	};
@@ -135,12 +146,14 @@
 		reg = <0x50>;
 		pagesize = <16>;
 		vcc-supply = <&reg_vcc3v3>;
+/*
 		#address-cells = <1>;
 		#size-cells = <1>;
 
-		eth0_macaddress: eth0_macaddress@fa {
+		eth0_macaddress: macaddress@fa {
 			reg = <0xfa 0x06>;
 		};
+*/
 	};
 };
 
@@ -151,9 +164,10 @@
 };
 
 &emac {
+/*
 	nvmem-cells = <&eth0_macaddress>;
 	nvmem-cell-names = "mac-address";
-
+*/
 	pinctrl-0 = <&rmii_pe_pins>;
 	pinctrl-names = "default";
 	phy-handle = <&ext_rmii_phy>;

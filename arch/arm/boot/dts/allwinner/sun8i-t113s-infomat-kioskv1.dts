@@ -4,6 +4,7 @@
 #include <dt-bindings/interrupt-controller/irq.h>
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/leds/common.h>
+#include <dt-bindings/pwm/pwm.h>
 
 /dts-v1/;
 
@@ -64,7 +65,8 @@
 	};
 
 	panel: panel {
-		compatible = "bananapi,s070wv20-ct16";
+		/*compatible = "bananapi,s070wv20-ct16";*/
+		compatible = "hannstar,hsd101pww2";
 		power-supply = <&reg_vcc3v3>;
 		backlight = <&backlight>;
 
