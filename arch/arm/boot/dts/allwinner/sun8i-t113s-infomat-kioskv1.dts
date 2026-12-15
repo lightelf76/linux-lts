@@ -66,7 +66,7 @@
 
 	panel: panel {
 		/*compatible = "bananapi,s070wv20-ct16";*/
-		compatible = "hannstar,hsd101pww2";
+		compatible = "mitsubishi,aa084xe01";
 		power-supply = <&reg_vcc3v3>;
 		backlight = <&backlight>;
 
