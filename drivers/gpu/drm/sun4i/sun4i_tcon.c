@@ -176,31 +176,32 @@ static void sun20i_tcon_setup_lvds_dphy(struct sun4i_tcon *tcon,
 {
         struct drm_connector *connector;
         struct drm_display_info *info;
-	union phy_configure_opts opts = { };
+	u32 bus_format, mode;
 
         connector = sun4i_tcon_get_connector(encoder);
         if (!connector)
                 return;
   
         info = &connector->display_info;
-        if (info->num_bus_formats != 1)
-                return;
-  
-        switch (info->bus_formats[0]) {
+	if (info->num_bus_formats) {
+		bus_format = info->bus_formats[0];
+	} else {
+		bus_format = MEDIA_BUS_FMT_RGB666_1X7X3_SPWG;
+		dev_warn_once(tcon->dev, "LVDS: panel did not report a bus format, defaulting to JEIDA-18\n");
+        }
+        switch (bus_format) {
         case MEDIA_BUS_FMT_RGB666_1X7X3_SPWG:
         case MEDIA_BUS_FMT_RGB888_1X7X4_JEIDA:
         case MEDIA_BUS_FMT_RGB101010_1X7X5_JEIDA:
-                regmap_update_bits(tcon->regs, SUN4I_TCON0_LVDS_IF_REG,
-                                   SUN4I_TCON0_LVDS_IF_MODE,
-                                   SUN4I_TCON0_LVDS_IF_MODE);
+		mode = SUN4I_TCON0_LVDS_IF_MODE;
                 break;
         case MEDIA_BUS_FMT_RGB888_1X7X4_SPWG:
         case MEDIA_BUS_FMT_RGB101010_1X7X5_SPWG:
-                regmap_update_bits(tcon->regs, SUN4I_TCON0_LVDS_IF_REG,
-                                   SUN4I_TCON0_LVDS_IF_MODE,
-                                   0);
-                break;
+		mode = 0;
+		break;
         }
+	regmap_update_bits(tcon->regs, SUN4I_TCON0_LVDS_IF_REG,
+			   SUN4I_TCON0_LVDS_IF_MODE, mode);
 
 	if (!tcon->quirks->has_combo_dphy || !tcon->dphy)
 		return;
@@ -209,9 +210,6 @@ static void sun20i_tcon_setup_lvds_dphy(struct sun4i_tcon *tcon,
 		return;
 
 	if (phy_set_mode(tcon->dphy, PHY_MODE_LVDS))
-		return;
-
-	if (phy_configure(tcon->dphy, &opts))
 		return;
 
 	if (phy_power_on(tcon->dphy))
